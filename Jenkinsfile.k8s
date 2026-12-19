@@ -1,0 +1,40 @@
+pipeline {
+    agent any
+    environment {
+        IMAGE = "darshanpatil0507/darshan-website"
+    }
+    stages {
+        stage('Checkout') {
+            steps { checkout scm }
+        }
+        stage('Build Docker Image') {
+            steps { sh 'docker build -t $IMAGE:$BUILD_NUMBER -t $IMAGE:latest .' }
+        }
+        stage('Push to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-cred', usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
+                    sh '''
+                    echo $DH_PASS | docker login -u $DH_USER --password-stdin
+                    docker push $IMAGE:$BUILD_NUMBER
+                    docker push $IMAGE:latest
+                    '''
+                }
+            }
+        }
+        stage('Deploy to Kubernetes') {
+            steps {
+                sh '''
+                kubectl apply -f k8s/deployment.yaml
+                kubectl apply -f k8s/service.yaml
+                kubectl set image deployment/darshan-website website=$IMAGE:$BUILD_NUMBER
+                kubectl rollout status deployment/darshan-website
+                kubectl get pods,svc
+                '''
+            }
+        }
+    }
+    post {
+        success { echo "Website live on Kubernetes NodePort 30081" }
+        failure { echo "Pipeline failed. Check console output." }
+    }
+}
