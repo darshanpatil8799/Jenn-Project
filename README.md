@@ -1,38 +1,56 @@
-# Host Website using Jenkins CI/CD
+# Jenkins CI/CD DemoApp
 
-## What is inside
-- app/index.html — website page
-- Dockerfile — Nginx image with the website
-- Jenkinsfile — declarative pipeline: Checkout → Build → Test → Deploy
-- docker-compose.yml — optional local run
+A small Spring Boot application for practising the pipeline flow GitHub → Jenkins → Maven → SonarQube → Docker Hub → Kubernetes, matching the supplied project notes. fileciteturn0file0L7-L10
 
-## Steps on AWS EC2
-1. Launch EC2 (Ubuntu/Amazon Linux), open ports 22, 8080 (Jenkins), 8081 (website) in Security Group.
-2. Install Docker and Jenkins on EC2. Add jenkins user to docker group: sudo usermod -aG docker jenkins, then restart Jenkins.
-3. Push this folder to a GitHub repo.
-4. Jenkins → New Item → Pipeline → Pipeline script from SCM → Git → your repo URL → branch main → Script Path: Jenkinsfile.
-5. Click Build Now. Pipeline builds image, tests it, deploys container on port 8081.
-6. Open website: http://<EC2-PUBLIC-IP>:8081
+## Project structure
 
-## Freestyle job option
-If you use Freestyle + Execute shell, paste:
-docker build -t darshan-website:latest .
-docker rm -f darshan-website || true
-docker run -d --name darshan-website --restart unless-stopped -p 8081:80 darshan-website:latest
-curl -f http://localhost:8081/
+```text
+jenkins-demoapp-project/
+├── Dockerfile
+├── Jenkinsfile
+├── pom.xml
+├── .gitignore
+├── README.md
+├── k8s/deployment.yaml
+└── src/main/java/com/example/demoapp/DemoAppApplication.java
+```
 
-## Update flow
-Change app/index.html → git push → Jenkins Build Now (or webhook) → new version live automatically. This is CI/CD.
+## Before running the pipeline
 
-## Kubernetes version
-- k8s/deployment.yaml — 3 replicas, probes, resource limits
-- k8s/service.yaml — NodePort 30081
-- k8s/hpa.yaml — autoscaling 2 to 6 pods at 50% CPU (needs metrics-server)
-- Jenkinsfile.k8s — Build → Push Docker Hub → kubectl apply → rollout
+1. Push this project to your GitHub repository.
+2. In Jenkins, configure JDK tool name `jdk` and Maven tool name `maven3`.
+3. Configure a SonarQube server named `SonarQube` in **Manage Jenkins → System**.
+4. Add a Jenkins username/password credential with ID `dockerhub-credentials` for Docker Hub.
+5. Add a Jenkins **Secret file** credential with ID `kubeconfig` containing a kubeconfig file that can access your Kubernetes cluster.
+6. In `Jenkinsfile`, replace `YOUR_DOCKERHUB_USERNAME/demoapp` with your Docker Hub username/repository.
+7. Ensure the Jenkins agent has Docker and `kubectl` available, and the Jenkins user can access the Docker daemon.
+8. Configure a GitHub webhook if you want builds to trigger automatically after pushes.
 
-Manual deploy:
-kubectl apply -f k8s/
-kubectl get pods,svc
-Open: http://<NODE-IP>:30081
+## Run locally
 
-For EKS, change Service type to LoadBalancer and remove nodePort.
+Requirements: Java 17 and Maven.
+
+```bash
+mvn clean package
+java -jar target/demoapp.jar
+```
+
+Open `http://localhost:8080/`. Health check: `http://localhost:8080/health`.
+
+## Kubernetes
+
+Update the image in `k8s/deployment.yaml` if deploying manually, then run:
+
+```bash
+kubectl apply -f k8s/deployment.yaml
+kubectl get deployments,pods,services
+kubectl rollout status deployment/demoapp
+```
+
+The Service uses NodePort `30080`; access it as `http://<node-ip>:30080` where your cluster/network allows NodePort traffic.
+
+## Security and scope
+
+- Never commit Docker Hub passwords, SonarQube tokens or kubeconfig contents.
+- This is a learning/demo setup, not a production-hardened deployment.
+- Jenkins tool names and credential IDs must match the names configured in Jenkins.
