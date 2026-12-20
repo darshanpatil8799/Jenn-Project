@@ -75,6 +75,10 @@ public class App {
                     .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
                     .btn{padding:13px 20px;border-radius:12px;font-weight:800;font-size:14px;border:1px solid var(--line);background:#102a47}
                     .btn.primary{background:var(--orange);color:#161006;border-color:var(--orange)}
+                    .btn.social{background:#111827;color:#fff;border-color:#334155}
+                    .btn.linkedin{background:#0a66c2;border-color:#0a66c2}
+                    .btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+                    .btn{transition:.2s ease}
                     .runtime h3,.section-title{font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:#dbeafe;margin-bottom:20px}
                     .row{display:flex;justify-content:space-between;gap:18px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px}
                     .row:last-child{border-bottom:0}.row span{color:var(--muted)}.row b{text-align:right;word-break:break-all}
@@ -116,6 +120,8 @@ public class App {
                             <div class="actions">
                                 <a class="btn primary" href="/health">Check Health</a>
                                 <a class="btn" href="/api/status">View Live Status API</a>
+                                <a class="btn social" href="https://github.com/darshanpatil8799" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                                <a class="btn social linkedin" href="https://www.linkedin.com/in/darshan-devops" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
                             </div>
                         </div>
 
@@ -153,6 +159,7 @@ public class App {
                 <footer>
                     <div>Deployed by <b>Darshan Patil</b></div>
                     <div>AWS • Docker • Kubernetes • Terraform • Jenkins</div>
+                    <div><a href="https://github.com/darshanpatil8799" target="_blank" rel="noopener noreferrer"><b>GitHub</b></a> &nbsp;•&nbsp; <a href="https://www.linkedin.com/in/darshan-devops" target="_blank" rel="noopener noreferrer"><b>LinkedIn</b></a></div>
                 </footer>
 
                 <script>
