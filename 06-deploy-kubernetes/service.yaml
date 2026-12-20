@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: jenkins-demo-app
+  labels:
+    app: jenkins-demo-app
+spec:
+  type: NodePort
+  selector:
+    app: jenkins-demo-app
+  ports:
+    - port: 80
+      targetPort: 8080
+      nodePort: 30080

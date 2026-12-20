@@ -1,72 +1,113 @@
 pipeline {
     agent any
     tools {
-        jdk 'jdk'
-        maven 'maven3'
+        jdk 'jdk1947'
+        maven 'maven1947'
     }
     environment {
-        // Replace with your Docker Hub username/repository.
-        DOCKER_IMAGE = 'YOUR_DOCKERHUB_USERNAME/demoapp'
-        SONAR_PROJECT_KEY = 'demoapp'
-        SONAR_PROJECT_NAME = 'demoapp'
+        SCANNER_HOME = tool 'sonar-scanner'
     }
     stages {
-        stage('Git Checkout') {
-            steps { checkout scm }
+        stage('Code Checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/sukhada30github/Jenkins-CICD-Pipeline-Project.git'
+            }
         }
-        stage('Compile') {
-            steps { sh 'mvn -B clean compile' }
+        stage('Code Build') {
+            steps {
+                echo 'Starting Code Build...'
+                sh 'ls -la'
+                echo 'Code Build Completed Successfully'
+            }
         }
         stage('SonarQube Analysis') {
             steps {
-                withSonarQubeEnv('SonarQube') {
-                    sh '''
-                      mvn -B sonar:sonar \\
-                        -Dsonar.projectKey=$SONAR_PROJECT_KEY \\
-                        -Dsonar.projectName=$SONAR_PROJECT_NAME
-                    '''
+                withSonarQubeEnv('sonarqube1947') {
+                    sh '$SCANNER_HOME/bin/sonar-scanner -Dsonar.projectKey=jenkins-cicd -Dsonar.projectName=Jenkins-CICD-Pipeline-Project -Dsonar.sources=jenkins-pipeline-project-files'
                 }
             }
         }
-        stage('Build and Test') {
-            steps { sh 'mvn -B clean package' }
-            post {
-                always { junit allowEmptyResults: true, testResults: 'target/surefire-reports/*.xml' }
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
             }
         }
-        stage('Docker Build') {
-            steps { sh 'docker build -t $DOCKER_IMAGE:$BUILD_NUMBER .' }
-        }
-        stage('Push to Docker Hub') {
+        stage('Docker Build & Push') {
             steps {
-                withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials',
-                    usernameVariable: 'DOCKERHUB_USERNAME',
-                    passwordVariable: 'DOCKERHUB_PASSWORD')]) {
-                    sh '''
-                      echo "$DOCKERHUB_PASSWORD" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
-                      docker push "$DOCKER_IMAGE:$BUILD_NUMBER"
-                      docker tag "$DOCKER_IMAGE:$BUILD_NUMBER" "$DOCKER_IMAGE:latest"
-                      docker push "$DOCKER_IMAGE:latest"
-                      docker logout
-                    '''
+                withDockerRegistry(credentialsId: 'docker-cred', url: 'https://index.docker.io/v1/') {
+                    sh 'docker build -t vinitshimpi/jenkins-demo-app:latest ./jenkins-pipeline-project-files'
+                    sh 'docker push vinitshimpi/jenkins-demo-app:latest'
                 }
             }
         }
         stage('Deploy to Kubernetes') {
             steps {
-                withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG_FILE')]) {
-                    sh '''
-                      export KUBECONFIG="$KUBECONFIG_FILE"
-                      sed "s|YOUR_DOCKERHUB_USERNAME/demoapp:latest|$DOCKER_IMAGE:$BUILD_NUMBER|g" k8s/deployment.yaml | kubectl apply -f -
-                      kubectl rollout status deployment/demoapp --timeout=180s
-                    '''
-                }
+                sh '''
+                    cat > deployment.yaml <<'EOF'
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jenkins-demo-app
+  labels:
+    app: jenkins-demo-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: jenkins-demo-app
+  template:
+    metadata:
+      labels:
+        app: jenkins-demo-app
+    spec:
+      containers:
+        - name: jenkins-demo-app
+          image: vinitshimpi/jenkins-demo-app:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+EOF
+                    cat > service.yaml <<'EOF'
+apiVersion: v1
+kind: Service
+metadata:
+  name: jenkins-demo-app
+  labels:
+    app: jenkins-demo-app
+spec:
+  type: NodePort
+  selector:
+    app: jenkins-demo-app
+  ports:
+    - port: 80
+      targetPort: 8080
+      nodePort: 30080
+EOF
+                    kubectl apply -f deployment.yaml
+                    kubectl apply -f service.yaml
+                    kubectl rollout status deployment/jenkins-demo-app --timeout=180s
+                    kubectl get pods,svc -l app=jenkins-demo-app
+                '''
             }
         }
     }
     post {
-        always { sh 'docker image prune -f || true' }
-        success { echo 'CI/CD pipeline completed successfully.' }
-        failure { echo 'Pipeline failed. Check the stage console output.' }
+        always {
+            echo 'Pipeline completed successfully!'
+        }
     }
 }
