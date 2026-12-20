@@ -92,6 +92,11 @@ public class App {
                     .stage h4{font-size:15px;margin-bottom:6px}.stage p{font-size:12px;color:var(--muted);line-height:1.5}
                     .check{margin-top:14px;color:#7ee8ae;font-size:12px;font-weight:800}
                     .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+                    .flow{display:grid;grid-template-columns:repeat(9,1fr);gap:10px;align-items:stretch}
+                    .flow-step{background:#0d2137;border:1px solid var(--line);border-radius:16px;padding:18px 8px;text-align:center;position:relative}
+                    .flow-step:not(:last-child):after{content:'›';position:absolute;right:-13px;top:34%;color:var(--orange);font-size:28px;font-weight:900;z-index:2}
+                    .flow-step b{display:block;font-size:14px;margin-bottom:7px}.flow-step span{font-size:11px;color:var(--muted);line-height:1.45;display:block}
+                    @media(max-width:950px){.flow{grid-template-columns:repeat(3,1fr)}.flow-step:after{display:none}}
                     .metric{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:25px}
                     .metric small{color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:800}
                     .metric strong{display:block;font-size:30px;margin:13px 0 7px;letter-spacing:-.03em}
@@ -153,6 +158,20 @@ public class App {
                         <div class="metric"><small>Build</small><strong>Successful</strong><p>Maven created the executable JAR with the correct Main-Class manifest.</p></div>
                         <div class="metric"><small>Container Image</small><strong>Docker Ready</strong><p>Image repository: darshanpatil0507/demo, tagged using the Jenkins build number.</p></div>
                         <div class="metric"><small>Deployment</small><strong>K8s Running</strong><p>Kubernetes readiness probe checks this application on port 8080.</p></div>
+                    </section>
+                    <section class="section panel">
+                        <h3 class="section-title">Architecture Flow</h3>
+                        <div class="flow">
+                            <div class="flow-step"><b>Developer</b><span>Code push</span></div>
+                            <div class="flow-step"><b>GitHub</b><span>Jenn-Project</span></div>
+                            <div class="flow-step"><b>Jenkins</b><span>CI/CD pipeline</span></div>
+                            <div class="flow-step"><b>Maven</b><span>JAR build</span></div>
+                            <div class="flow-step"><b>SonarQube</b><span>Quality check</span></div>
+                            <div class="flow-step"><b>Docker</b><span>Image build</span></div>
+                            <div class="flow-step"><b>Docker Hub</b><span>Image store</span></div>
+                            <div class="flow-step"><b>Kubernetes</b><span>2 Pods deploy</span></div>
+                            <div class="flow-step"><b>User</b><span>Port 30080</span></div>
+                        </div>
                     </section>
                 </main>
 
