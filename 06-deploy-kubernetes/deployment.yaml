@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: jenkins-demo-app
-          image: vinitshimpi/jenkins-demo-app:latest
+          image: darshanpatil0507/demo:tagname
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
