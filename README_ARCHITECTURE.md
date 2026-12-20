@@ -8,9 +8,6 @@
 
 ![Animated CI/CD Architecture](docs/Jenn_Project_CICD_Architecture_Animated.gif)
 
-Animated diagram with Hindi voice explanation:
-`docs/Jenn_Project_CICD_Architecture_Animated_With_Voice.mp4`
-
 ## Flow
 
 Developer → GitHub → Jenkins → Maven → SonarQube → Docker → Docker Hub → Kubernetes → User Browser
