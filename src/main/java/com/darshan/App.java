@@ -20,7 +20,7 @@ public class App {
                 <title>Jenkins CI/CD DemoApp</title>
                 <style>
                   * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Arial, sans-serif; }
-                  body { background:#0a1628; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:28px 20px; gap:24px; }
+                  body { background:#0a1628; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:28px 20px 40px; gap:24px; }
                   .card { background:#0d2137; border:1px solid #16324f; border-radius:18px; padding:44px 48px; max-width:900px; width:100%; box-shadow:0 20px 60px rgba(0,0,0,.45); }
                   .architecture { max-width:900px; width:100%; }
                   .architecture h2 { color:#fff; font-size:26px; margin-bottom:16px; text-align:center; }
